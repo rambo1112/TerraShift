@@ -540,6 +540,30 @@ button span {
 .right button {
   font-size: 13px;
 }
+.github {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 33px;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.github svg {
+  width: 14px;
+  height: 14px;
+}
+.github:hover {
+  text-decoration: underline;
+}
+@media (max-width: 430px) {
+  .right .github {
+    position: fixed;
+    top: 53px;
+    left: var(--pad);
+    font-size: 12px;
+  }
+}
 #presets {
   color: #dae7f9;
 }

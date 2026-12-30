@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#060a13" />
+    <title>TerraShift · Compare countries and regions on Earth</title>
+    <link rel="icon" href="assets/orbit.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M9.3 9a2.8 2.8 0 1 1 4.3 2.5c-1.2.7-1.6 1.1-1.6 2.3M12 17h.01" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" /></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="7.4" />
+        <path d="M16 16l5 5" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6" /></symbol>
+      <symbol id="i-turn" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7.5" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+      </symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24">
+        <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
+      </symbol>
+      <symbol id="i-move" viewBox="0 0 24 24">
+        <path d="M2 12h20m-10-10v20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3" />
+      </symbol>
+      <symbol id="i-mouse" viewBox="0 0 24 24">
+        <rect x="5" y="2" width="14" height="20" rx="7" />
+        <path d="M12 6v4" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <path
+          d="M10 13a5 5 0 0 0 7 .4l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.4l-3 3a5 5 0 0 0 7 7l2-2"
+        />
+      </symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24">
+        <path d="M3 6h12M3 11h9M3 16h5M18 7v13m-4-4 4 4 4-4" />
+      </symbol>
+      <symbol id="i-compare" viewBox="0 0 24 24">
+        <circle cx="8.5" cy="12" r="6.8" />
+        <circle cx="15.5" cy="12" r="6.8" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5" />
+        <path d="M12 11v5m0-9v.2" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="3" />
+      </symbol>
+    </svg>
+    <canvas id="stars"></canvas><canvas id="earth"></canvas>
+    <canvas
+      id="map"
+      aria-label="Interactive Earth. Drag the globe or move colored country outlines."
+    ></canvas>
+    <div id="labels"></div>
+    <header>
+      <div class="brand"><img src="assets/orbit.svg" width="40" height="40" alt="" />TerraShift</div>
+      <div class="right">
+        <button id="presets" aria-label="Popular comparisons" title="Popular comparisons">
+          <svg><use href="#i-compare" /></svg><span data-t="presets">Popular comparisons</span>
+        </button>
+        <button id="help" aria-label="How to use">
+          <svg><use href="#i-help" /></svg><span data-t="help">How to use</span>
+        </button>
+        <button id="share" class="glass" aria-label="Copy comparison link" title="Copy comparison link">
+          <svg><use href="#i-share" /></svg><span data-t="share">Share</span>
+        </button>
+        <button id="full" class="glass" title="Toggle full screen" aria-label="Toggle full screen">
+          <svg><use href="#i-expand" /></svg>
+        </button>
+      </div>
+    </header>
+    <main class="glass" id="panel">
+      <div class="heading">
+        <h1 data-t="compare">Compare sizes</h1>
+        <button id="clear" data-t="clear">Clear all</button
+        ><button id="fold" aria-label="Toggle comparison panel" aria-expanded="true">
+          <svg><use href="#i-chevron" /></svg>
+        </button>
+      </div>
+      <div class="search">
+        <svg><use href="#i-search" /></svg
+        ><input
+          id="search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search countries and states"
+          aria-label="Search countries and states"
+          role="combobox"
+          aria-expanded="false"
+          aria-autocomplete="list"
+          aria-controls="results"
+        /><kbd>/</kbd>
+        <div id="results" role="listbox" hidden></div>
+      </div>
+      <div id="details">
+        <div id="tools">
+          <span data-t="globe">On globe</span><span id="count"></span>
+          <button id="units" title="Switch area units"></button>
+          <label id="sorting" title="Sort outlines"
+            ><svg><use href="#i-sort" /></svg>
+            <select id="sort" aria-label="Sort outlines">
+              <option value="new" data-t="added">Order added</option>
+              <option value="desc" data-t="large">Largest first</option>
+              <option value="asc" data-t="small">Smallest first</option>
+              <option value="name" data-t="name">Name</option>
+            </select>
+          </label>
+        </div>
+        <section id="list" aria-label="Selected outlines"></section>
+        <div id="ratio" role="status"></div>
+        <section id="rotation">
+          <div>
+            <label for="angle" data-t="rotate">Rotation</label><output id="value" for="angle">0°</output>
+            <button id="zero" title="Reset rotation" aria-label="Reset rotation">
+              <svg><use href="#i-turn" /></svg>
+            </button>
+          </div>
+          <input type="range" min="-180" max="180" step="1" value="0" id="angle" />
+          <div class="paint">
+            <label for="color" data-t="color">Color</label>
+            <div id="palette"></div>
+            <input id="color" type="color" aria-label="Custom color" title="Custom color" />
+          </div>
+        </section>
+      </div>
+    </main>
+    <aside>
+      <section id="settings" class="glass" hidden>
+        <strong data-t="layers">Globe layers</strong>
+        <label
+          ><input id="borders" type="checkbox" checked /><span data-t="borders"
+            >Country borders</span
+          ></label
+        >
+        <label
+          ><input id="cloudLayer" type="checkbox" checked /><span data-t="clouds">Clouds</span></label
+        >
+        <label
+          ><input id="grid" type="checkbox" /><span data-t="grid">Latitude &amp; longitude</span></label
+        >
+        <label
+          ><input id="names" type="checkbox" checked /><span data-t="labels">Outline labels</span></label
+        >
+        <label><select aria-label="Language" id="language"></select></label>
+        <button id="creditsLink" data-t="credits">Map credits</button>
+      </section>
+      <button
+        id="compass"
+        class="glass"
+        aria-label="Rotate selected outline"
+        title="Drag to rotate · Click to reset"
+      >
+        <span>N</span
+        ><svg viewBox="0 0 32 32">
+          <path d="M16 2 22 16H10Z" fill="currentColor" />
+          <path d="m16 30-6-14h12Z" fill="#8b98ac" />
+        </svg>
+      </button>
+      <button id="layers" class="glass" aria-label="Globe layers" title="Globe layers">
+        <svg><use href="#i-layers" /></svg>
+      </button>
+      <div class="glass group">
+        <button id="plus" aria-label="Zoom in" title="Zoom in">
+          <svg><use href="#i-plus" /></svg></button
+        ><button id="minus" aria-label="Zoom out" title="Zoom out">
+          <svg><use href="#i-minus" /></svg>
+        </button>
+      </div>
+      <button id="home" class="glass" aria-label="Reset view" title="Reset view">
+        <svg><use href="#i-target" /></svg>
+      </button>
+    </aside>
+    <footer>
+      <div class="coordinates">
+        <svg><use href="#i-target" /></svg><span id="coords"></span>
+      </div>
+      <div class="tips">
+        <span
+          ><svg><use href="#i-move" /></svg><span data-t="move">Drag to move</span></span
+        ><span
+          ><svg><use href="#i-turn" /></svg><span data-t="twist">Shift + drag to rotate</span></span
+        ><span
+          ><svg><use href="#i-mouse" /></svg><span data-t="zoom">Scroll to zoom</span></span
+        >
+      </div>
+      <button id="sources" data-t="credits">Map credits</button>
+    </footer>
+    <dialog id="guide">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </form>
+      <h2>How to use TerraShift</h2>
+      <p>
+        <b>Search</b> for a country, state, province, continent or historic name. Press <kbd>/</kbd> to
+        search and use the arrow keys and Enter to select. Double-click a country on Earth to add it in
+        place.
+      </p>
+      <p>
+        <b>Move a shape</b> by dragging its fill or label. Hold near the edge to carry it around Earth.
+        Drag elsewhere to turn Earth. Scroll, pinch or press + and − to zoom. Select a row to find its
+        outline.
+      </p>
+      <p>
+        <b>Rotate</b> with the compass, slider or Shift + drag. Reset points local north up. Right-click
+        an outline to remove it.
+      </p>
+      <p>
+        <b>Compare</b> the selected shape with another using the area ratio. Use the info button to see
+        population, switch years when available or return an outline to its origin.
+      </p>
+      <p>
+        Each outline keeps its spherical area. Center overlapping shapes for the clearest comparison.
+        Objects near the horizon appear foreshortened.
+      </p>
+      <button id="demo">Restore starting comparison</button>
+    </dialog>
+    <dialog id="examples">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </form>
+      <h2 data-t="presets">Popular comparisons</h2>
+      <div id="pairs"></div>
+    </dialog>
+    <dialog id="info">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </form>
+      <div id="facts"></div>
+    </dialog>
+    <dialog id="link">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </form>
+      <h2 data-t="share">Share</h2>
+      <p>Copy this comparison link</p>
+      <input id="address" readonly aria-label="Comparison link" />
+    </dialog>
+    <dialog id="credits">
+      <form method="dialog">
+        <button aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </form>
+      <h2>Map credits</h2>
+      <p>
+        Surface adapted from
+        <a href="https://commons.wikimedia.org/wiki/File:Blue_Marble_2002.png">NASA Blue Marble</a>.
+        Clouds by <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> (<a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          >CC BY 4.0</a
+        >), blended for display.
+      </p>
+      <p>
+        Boundaries from <a href="https://www.naturalearthdata.com/">Natural Earth</a>, 1:50m. Simplified
+        borders and disputed areas may differ from official maps.
+      </p>
+      <p>
+        Regional shapes, translated names and dated population estimates from Natural Earth. Historical
+        shapes simplified from
+        <a href="https://github.com/aourednik/historical-basemaps"
+          >Historical Basemaps by André Ourednik and contributors</a
+        >
+        (<a href="assets/history-LICENSE.txt">GPL v3</a>,
+        <a href="assets/history.json.gz">modified data</a>). Snapshots are approximate.
+      </p>
+      <p>
+        Area data from <a href="https://github.com/mledoze/countries">mledoze/countries</a> (<a
+          href="https://opendatacommons.org/licenses/odbl/1-0/"
+          >ODbL</a
+        >, <a href="assets/areas.tsv">local extract</a>). Missing values estimated from outlines. Figures
+        may include inland water or territories beyond the displayed boundaries.
+      </p>
+    </dialog>
+    <div id="loading" role="status">Loading Earth…</div>
+    <img id="texture" hidden src="assets/earth.jpg" alt="" /><img
+      id="clouds"
+      hidden
+      src="assets/clouds.jpg"
+      alt=""
+    />
+    <div id="hover" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <noscript>JavaScript and WebAssembly are required to view Earth.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
